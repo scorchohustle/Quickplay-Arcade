@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickPlay Arcade - Instant Browser Games</title>
+    <meta name="description" content="Free instant browser games - no downloads, no login required. Play Color Tap, Memory Games, Reaction Tests and more!">
+    <style>
+        /* All the CSS from previous implementation */
+        :root {
+            --primary: #6c5ce7;
+            --secondary: #a29bfe;
+            --accent: #fd79a8;
+            --dark: #2d3436;
+            --light: #dfe6e9;
+            --success: #00b894;
+            --warning: #fdcb6e;
+            --danger: #e17055;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: var(--light);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 20px 0;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .tagline {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .game-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s, background 0.3s;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .game-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .game-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+        
+        .game-title {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .game-desc {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-bottom: 15px;
+        }
+        
+        .game-screen {
+            display: none;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .back-btn {
+            background: var(--primary);
+            border: none;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .game-canvas {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            max-width: 100%;
+        }
+        
+        .game-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .control-btn {
+            background: var(--primary);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.3s;
+        }
+        
+        .control-btn:hover {
+            background: var(--secondary);
+        }
+        
+        .score-display {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .ad-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 20px 0;
+            text-align: center;
+            border: 1px dashed rgba(255, 255, 255, 0.3);
+        }
+        
+        .ad-label {
+            font-size: 0.8rem;
+            opacity: 0.7;
+            margin-bottom: 5px;
+        }
+        
+        .ad-content {
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-style: italic;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+        
+        @media (max-width: 768px) {
+            .games-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>QuickPlay Arcade</h1>
+            <p class="tagline">Instant fun, zero downloads, endless entertainment!</p>
+        </header>
+        
+        <div class="ad-container">
+            <div class="ad-label">Advertisement</div>
+            <div class="ad-content">Exotic ad placement #1 - Try our new energy drink!</div>
+        </div>
+        
+        <div class="games-grid" id="gamesGrid">
+            <!-- Game cards will be inserted here by JavaScript -->
+        </div>
+        
+        <div class="ad-container">
+            <div class="ad-label">Sponsored Content</div>
+            <div class="ad-content">Exotic ad placement #2 - Limited time offer on gaming gear!</div>
+        </div>
+        
+        <div id="gameScreen" class="game-screen">
+            <!-- Game content will be inserted here by JavaScript -->
+        </div>
+        
+        <footer>
+            <p>QuickPlay Arcade &copy; 2023 - All games run entirely in your browser. No downloads, no login required.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Game data
+        const games = [
+            {
+                id: 'colorTap',
+                title: 'Color Tap',
+                description: 'Tap the correct color as fast as you can!',
+                icon: '🎨',
+                instructions: 'Tap the color that matches the word, not the text color!',
+                play: playColorTap
+            },
+            {
+                id: 'numberMemory',
+                title: 'Number Memory',
+                description: 'How many numbers can you remember?',
+                icon: '🔢',
+                instructions: 'Memorize the sequence of numbers and repeat it back.',
+                play: playNumberMemory
+            },
+            {
+                id: 'reactionTest',
+                title: 'Reaction Test',
+                description: 'Test your reflexes!',
+                icon: '⚡',
+                instructions: 'Click when the screen turns green. Be quick!',
+                play: playReactionTest
+            },
+            {
+                id: 'gravityBall',
+                title: 'Gravity Ball',
+                description: 'Keep the ball in the air as long as possible!',
+                icon: '🏀',
+                instructions: 'Click to reverse gravity and keep the ball from falling.',
+                play: playGravityBall
+            },
+            {
+                id: 'wordScramble',
+                title: 'Word Scramble',
+                description: 'Unscramble the words against the clock!',
+                icon: '📝',
+                instructions: 'Rearrange the letters to form a valid word.',
+                play: playWordScramble
+            },
+            {
+                id: 'aimTrainer',
+                title: 'Aim Trainer',
+                description: 'Click the targets as they appear!',
+                icon: '🎯',
+                instructions: 'Click the targets before they disappear. Score as many as you can!',
+                play: playAimTrainer
+            }
+        ];
+
+        // DOM elements
+        const gamesGrid = document.getElementById('gamesGrid');
+        const gameScreen = document.getElementById('gameScreen');
+
+        // Initialize the game grid
+        function initGamesGrid() {
+            gamesGrid.innerHTML = '';
+            games.forEach(game => {
+                const gameCard = document.createElement('div');
+                gameCard.className = 'game-card';
+                gameCard.innerHTML = `
+                    <div class="game-icon">${game.icon}</div>
+                    <h3 class="game-title">${game.title}</h3>
+                    <p class="game-desc">${game.description}</p>
+                `;
+                gameCard.addEventListener('click', () => showGame(game));
+                gamesGrid.appendChild(gameCard);
+            });
+        }
+
+        // Show a specific game
+        function showGame(game) {
+            gamesGrid.style.display = 'none';
+            document.querySelectorAll('.ad-container').forEach(ad => {
+                ad.style.display = 'none';
+            });
+            
+            gameScreen.style.display = 'block';
+            gameScreen.innerHTML = `
+                <div class="game-header">
+                    <h2>${game.title}</h2>
+                    <button class="back-btn" id="backBtn">Back to Games</button>
+                </div>
+                <p>${game.instructions}</p>
+                <div class="game-container" id="gameContainer"></div>
+            `;
+            
+            document.getElementById('backBtn').addEventListener('click', backToGames);
+            game.play();
+        }
+
+        // Return to the game selection screen
+        function backToGames() {
+            gameScreen.style.display = 'none';
+            gamesGrid.style.display = 'grid';
+            document.querySelectorAll('.ad-container').forEach(ad => {
+                ad.style.display = 'block';
+            });
+        }
+
+        // Color Tap Game
+        function playColorTap() {
+            const gameContainer = document.getElementById('gameContainer');
+            const colors = ['red', 'blue', 'green', 'yellow', 'purple', 'orange'];
+            let score = 0;
+            let timeLeft = 30;
+            let gameActive = true;
+            
+            gameContainer.innerHTML = `
+                <div class="score-display">Score: <span id="score">0</span></div>
+                <div class="score-display">Time: <span id="time">30</span>s</div>
+                <div id="colorDisplay" style="font-size: 2rem; font-weight: bold; margin: 20px 0; padding: 20px; border-radius: 10px;"></div>
+                <div class="game-controls" id="colorButtons"></div>
+            `;
+            
+            const scoreDisplay = document.getElementById('score');
+            const timeDisplay = document.getElementById('time');
+            const colorDisplay = document.getElementById('colorDisplay');
+            const colorButtons = document.getElementById('colorButtons');
+            
+            // Create color buttons
+            colors.forEach(color => {
+                const button = document.createElement('button');
+                button.className = 'control-btn';
+                button.style.backgroundColor = color;
+                button.style.color = 'white';
+                button.textContent = color;
+                button.addEventListener('click', () => checkAnswer(color));
+                colorButtons.appendChild(button);
+            });
+            
+            // Start the game
+            nextColor();
+            const timer = setInterval(() => {
+                timeLeft--;
+                timeDisplay.textContent = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    gameActive = false;
+                    colorDisplay.textContent = 'Game Over!';
+                    colorButtons.innerHTML = `<button class="control-btn" onclick="showGame(games[0])">Play Again</button>`;
+                }
+            }, 1000);
+            
+            function nextColor() {
+                if (!gameActive) return;
+                
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                const textColor = colors[Math.floor(Math.random() * colors.length)];
+                
+                colorDisplay.textContent = color;
+                colorDisplay.style.color = textColor;
+            }
+            
+            function checkAnswer(selectedColor) {
+                if (!gameActive) return;
+                
+                const correctColor = colorDisplay.textContent;
+                if (selectedColor === correctColor) {
+                    score++;
+                    scoreDisplay.textContent = score;
+                }
+                
+                nextColor();
+            }
+        }
+
+        // Number Memory Game
+        function playNumberMemory() {
+            const gameContainer = document.getElementById('gameContainer');
+            let level = 1;
+            let sequence = [];
+            let userSequence = [];
+            let gameState = 'showing'; // showing, input
+            
+            gameContainer.innerHTML = `
+                <div class="score-display">Level: <span id="level">1</span></div>
+                <div id="numberDisplay" style="font-size: 3rem; font-weight: bold; margin: 20px 0; padding: 20px; background: rgba(255,255,255,0.2); border-radius: 10px; min-height: 80px; display: flex; align-items: center; justify-content: center;"></div>
+                <div class="game-controls" id="numberButtons"></div>
+                <div id="message" style="margin: 10px 0; min-height: 30px;"></div>
+            `;
+            
+            const levelDisplay = document.getElementById('level');
+            const numberDisplay = document.getElementById('numberDisplay');
+            const numberButtons = document.getElementById('numberButtons');
+            const message = document.getElementById('message');
+            
+            // Create number buttons
+            for (let i = 0; i <= 9; i++) {
+                const button = document.createElement('button');
+                button.className = 'control-btn';
+                button.textContent = i;
+                button.addEventListener('click', () => handleNumberInput(i));
+                numberButtons.appendChild(button);
+            }
+            
+            // Add control buttons
+            const controls = document.createElement('div');
+            controls.className = 'game-controls';
+            controls.innerHTML = `
+                <button class="control-btn" id="startBtn">Start</button>
+                <button class="control-btn" id="submitBtn" style="display:none;">Submit</button>
+            `;
+            gameContainer.appendChild(controls);
+            
+            document.getElementById('startBtn').addEventListener('click', startGame);
+            document.getElementById('submitBtn').addEventListener('click', submitSequence);
+            
+            function startGame() {
+                level = 1;
+                sequence = [];
+                userSequence = [];
+                levelDisplay.textContent = level;
+                message.textContent = '';
+                generateSequence();
+                showSequence();
+            }
+            
+            function generateSequence() {
+                sequence = [];
+                for (let i = 0; i < level; i++) {
+                    sequence.push(Math.floor(Math.random() * 10));
+                }
+            }
+            
+            function showSequence() {
+                gameState = 'showing';
+                document.getElementById('submitBtn').style.display = 'none';
+                numberDisplay.textContent = '';
+                
+                let index = 0;
+                const interval = setInterval(() => {
+                    numberDisplay.textContent = sequence[index];
+                    index++;
+                    
+                    if (index >= sequence.length) {
+                        clearInterval(interval);
+                        setTimeout(() => {
+                            numberDisplay.textContent = '?';
+                            gameState = 'input';
+                            userSequence = [];
+                            document.getElementById('submitBtn').style.display = 'inline-block';
+                        }, 1000);
+                    }
+                }, 1000);
+            }
+            
+            function handleNumberInput(num) {
+                if (gameState !== 'input') return;
+                
+                userSequence.push(num);
+                numberDisplay.textContent = userSequence.join(' ');
+            }
+            
+            function submitSequence() {
+                let correct = true;
+                for (let i = 0; i < sequence.length; i++) {
+                    if (sequence[i] !== userSequence[i]) {
+                        correct = false;
+                        break;
+                    }
+                }
+                
+                if (correct) {
+                    message.textContent = 'Correct! Next level...';
+                    level++;
+                    levelDisplay.textContent = level;
+                    setTimeout(() => {
+                        generateSequence();
+                        showSequence();
+                    }, 1500);
+                } else {
+                    message.textContent = `Game Over! You reached level ${level}.`;
+                    document.getElementById('submitBtn').style.display = 'none';
+                    gameState = 'over';
+                }
+            }
+        }
+
+        // Reaction Test Game
+        function playReactionTest() {
+            const gameContainer = document.getElementById('gameContainer');
+            let startTime;
+            let timeoutId;
+            let gameActive = false;
+            let attempts = 0;
+            let totalReactionTime = 0;
+            
+            gameContainer.innerHTML = `
+                <div class="score-display">Average Reaction Time: <span id="avgTime">0</span>ms</div>
+                <div class="score-display">Attempts: <span id="attempts">0</span></div>
+                <div id="reactionBox" style="width: 300px; height: 300px; background: red; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; cursor: pointer; margin: 20px 0;"></div>
+                <div class="game-controls">
+                    <button class="control-btn" id="startBtn">Start Test</button>
+                </div>
+                <div id="message" style="margin: 10px 0; min-height: 30px;"></div>
+            `;
+            
+            const avgTimeDisplay = document.getElementById('avgTime');
+            const attemptsDisplay = document.getElementById('attempts');
+            const reactionBox = document.getElementById('reactionBox');
+            const message = document.getElementById('message');
+            const startBtn = document.getElementById('startBtn');
+            
+            startBtn.addEventListener('click', startTest);
+            reactionBox.addEventListener('click', handleReaction);
+            
+            function startTest() {
+                gameActive = true;
+                attempts = 0;
+                totalReactionTime = 0;
+                avgTimeDisplay.textContent = '0';
+                attemptsDisplay.textContent = '0';
+                message.textContent = 'Wait for green...';
+                reactionBox.style.backgroundColor = 'red';
+                reactionBox.textContent = 'Wait for green...';
+                
+                scheduleGreen();
+            }
+            
+            function scheduleGreen() {
+                if (!gameActive) return;
+                
+                const delay = Math.random() * 3000 + 1000; // 1-4 seconds
+                timeoutId = setTimeout(() => {
+                    reactionBox.style.backgroundColor = 'green';
+                    reactionBox.textContent = 'CLICK NOW!';
+                    startTime = Date.now();
+                }, delay);
+            }
+            
+            function handleReaction() {
+                if (!gameActive) return;
+                
+                if (reactionBox.style.backgroundColor === 'green') {
+                    const reactionTime = Date.now() - startTime;
+                    totalReactionTime += reactionTime;
+                    attempts++;
+                    
+                    avgTimeDisplay.textContent = Math.round(totalReactionTime / attempts);
+                    attemptsDisplay.textContent = attempts;
+                    message.textContent = `Reaction time: ${reactionTime}ms`;
+                    
+                    reactionBox.style.backgroundColor = 'red';
+                    reactionBox.textContent = 'Wait for green...';
+                    
+                    clearTimeout(timeoutId);
+                    scheduleGreen();
+                } else {
+                    message.textContent = 'Too soon! Wait for green.';
+                    clearTimeout(timeoutId);
+                    scheduleGreen();
+                }
+            }
+        }
+
+        // Gravity Ball Game
+        function playGravityBall() {
+            const gameContainer = document.getElementById('gameContainer');
+            gameContainer.innerHTML = `
+                <div class="score-display">Time: <span id="time">0</span>s</div>
+                <canvas id="ballCanvas" width="400" height="500" class="game-canvas"></canvas>
+                <div class="game-controls">
+                    <button class="control-btn" id="flipBtn">Flip Gravity</button>
+                    <button class="control-btn" id="resetBtn">Reset</button>
+                </div>
+            `;
+            
+            const canvas = document.getElementById('ballCanvas');
+            const ctx = canvas.getContext('2d');
+            const timeDisplay = document.getElementById('time');
+            const flipBtn = document.getElementById('flipBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            
+            let ballX = canvas.width / 2;
+            let ballY = canvas.height / 2;
+            let ballRadius = 20;
+            let gravity = 0.5;
+            let velocityY = 0;
+            let gameTime = 0;
+            let gameActive = true;
+            let timerInterval;
+            
+            flipBtn.addEventListener('click', flipGravity);
+            resetBtn.addEventListener('click', resetGame);
+            canvas.addEventListener('click', flipGravity);
+            
+            function resetGame() {
+                ballX = canvas.width / 2;
+                ballY = canvas.height / 2;
+                velocityY = 0;
+                gravity = 0.5;
+                gameTime = 0;
+                gameActive = true;
+                clearInterval(timerInterval);
+                timerInterval = setInterval(() => {
+                    if (gameActive) {
+                        gameTime++;
+                        timeDisplay.textContent = gameTime;
+                    }
+                }, 1000);
+                gameLoop();
+            }
+            
+            function flipGravity() {
+                gravity = -gravity;
+            }
+            
+            function gameLoop() {
+                if (!gameActive) return;
+                
+                // Update ball position
+                velocityY += gravity;
+                ballY += velocityY;
+                
+                // Check collisions with walls
+                if (ballY + ballRadius > canvas.height) {
+                    ballY = canvas.height - ballRadius;
+                    velocityY *= -0.8; // Bounce with energy loss
+                    if (Math.abs(velocityY) < 1) {
+                        gameOver();
+                    }
+                }
+                
+                if (ballY - ballRadius < 0) {
+                    ballY = ballRadius;
+                    velocityY *= -0.8; // Bounce with energy loss
+                }
+                
+                // Draw everything
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // Draw background
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // Draw ball
+                ctx.beginPath();
+                ctx.arc(ballX, ballY, ballRadius, 0, Math.PI * 2);
+                ctx.fillStyle = '#fd79a8';
+                ctx.fill();
+                ctx.closePath();
+                
+                requestAnimationFrame(gameLoop);
+            }
+            
+            function gameOver() {
+                gameActive = false;
+                clearInterval(timerInterval);
+                ctx.font = '30px Arial';
+                ctx.fillStyle = 'white';
+                ctx.textAlign = 'center';
+                ctx.fillText('Game Over!', canvas.width / 2, canvas.height / 2);
+            }
+            
+            resetGame();
+        }
+
+        // Word Scramble Game
+        function playWordScramble() {
+            const gameContainer = document.getElementById('gameContainer');
+            const words = ['javascript', 'browser', 'game', 'developer', 'programming', 'arcade', 'fun', 'quick', 'memory', 'reaction'];
+            let currentWord = '';
+            let scrambledWord = '';
+            let score = 0;
+            let timeLeft = 60;
+            let gameActive = true;
+            
+            gameContainer.innerHTML = `
+                <div class="score-display">Score: <span id="score">0</span></div>
+                <div class="score-display">Time: <span id="time">60</span>s</div>
+                <div id="scrambledWord" style="font-size: 2.5rem; letter-spacing: 10px; margin: 20px 0; padding: 20px; background: rgba(255,255,255,0.2); border-radius: 10px;"></div>
+                <input type="text" id="wordInput" placeholder="Type the word here" style="padding: 10px; font-size: 1.2rem; width: 300px; text-align: center; border-radius: 5px; border: none;">
+                <div class="game-controls">
+                    <button class="control-btn" id="submitBtn">Submit</button>
+                    <button class="control-btn" id="skipBtn">Skip</button>
+                </div>
+                <div id="message" style="margin: 10px 0; min-height: 30px;"></div>
+            `;
+            
+            const scoreDisplay = document.getElementById('score');
+            const timeDisplay = document.getElementById('time');
+            const scrambledWordDisplay = document.getElementById('scrambledWord');
+            const wordInput = document.getElementById('wordInput');
+            const message = document.getElementById('message');
+            const submitBtn = document.getElementById('submitBtn');
+            const skipBtn = document.getElementById('skipBtn');
+            
+            submitBtn.addEventListener('click', checkAnswer);
+            skipBtn.addEventListener('click', nextWord);
+            wordInput.addEventListener('keyup', (e) => {
+                if (e.key === 'Enter') checkAnswer();
+            });
+            
+            // Timer
+            const timer = setInterval(() => {
+                timeLeft--;
+                timeDisplay.textContent = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    gameActive = false;
+                    scrambledWordDisplay.textContent = 'Game Over!';
+                    wordInput.disabled = true;
+                    message.textContent = `Final Score: ${score}`;
+                }
+            }, 1000);
+            
+            function nextWord() {
+                if (!gameActive) return;
+                
+                currentWord = words[Math.floor(Math.random() * words.length)];
+                scrambledWord = scrambleWord(currentWord);
+                scrambledWordDisplay.textContent = scrambledWord;
+                wordInput.value = '';
+                message.textContent = '';
+                wordInput.focus();
+            }
+            
+            function scrambleWord(word) {
+                let arr = word.split('');
+                for (let i = arr.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [arr[i], arr[j]] = [arr[j], arr[i]];
+                }
+                return arr.join('');
+            }
+            
+            function checkAnswer() {
+                if (!gameActive) return;
+                
+                if (wordInput.value.toLowerCase() === currentWord) {
+                    score++;
+                    scoreDisplay.textContent = score;
+                    message.textContent = 'Correct!';
+                    setTimeout(nextWord, 1000);
+                } else {
+                    message.textContent = 'Try again!';
+                }
+            }
+            
+            nextWord();
+        }
+
+        // Aim Trainer Game
+        function playAimTrainer() {
+            const gameContainer = document.getElementById('gameContainer');
+            gameContainer.innerHTML = `
+                <div class="score-display">Score: <span id="score">0</span></div>
+                <div class="score-display">Time: <span id="time">30</span>s</div>
+                <canvas id="aimCanvas" width="600" height="400" class="game-canvas"></canvas>
+                <div class="game-controls">
+                    <button class="control-btn" id="startBtn">Start Game</button>
+                </div>
+            `;
+            
+            const canvas = document.getElementById('aimCanvas');
+            const ctx = canvas.getContext('2d');
+            const scoreDisplay = document.getElementById('score');
+            const timeDisplay = document.getElementById('time');
+            const startBtn = document.getElementById('startBtn');
+            
+            let score = 0;
+            let timeLeft = 30;
+            let gameActive = false;
+            let targets = [];
+            let timerInterval;
+            
+            startBtn.addEventListener('click', startGame);
+            canvas.addEventListener('click', handleCanvasClick);
+            
+            function startGame() {
+                score = 0;
+                timeLeft = 30;
+                gameActive = true;
+                targets = [];
+                scoreDisplay.textContent = score;
+                timeDisplay.textContent = timeLeft;
+                
+                clearInterval(timerInterval);
+                timerInterval = setInterval(() => {
+                    timeLeft--;
+                    timeDisplay.textContent = timeLeft;
+                    
+                    if (timeLeft <= 0) {
+                        clearInterval(timerInterval);
+                        gameActive = false;
+                        ctx.clearRect(0, 0, canvas.width, canvas.height);
+                        ctx.font = '30px Arial';
+                        ctx.fillStyle = 'white';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('Game Over!', canvas.width / 2, canvas.height / 2);
+                        ctx.fillText(`Final Score: ${score}`, canvas.width / 2, canvas.height / 2 + 40);
+                    }
+                }, 1000);
+                
+                gameLoop();
+            }
+            
+            function gameLoop() {
+                if (!gameActive) return;
+                
+                // Occasionally add a new target
+                if (Math.random() < 0.05) {
+                    addTarget();
+                }
+                
+                // Draw everything
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // Draw background
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // Draw targets
+                targets.forEach((target, index) => {
+                    // Update target lifetime
+                    target.lifetime--;
+                    
+                    if (target.lifetime <= 0) {
+                        targets.splice(index, 1);
+                        return;
+                    }
+                    
+                    // Calculate opacity based on lifetime
+                    const opacity = target.lifetime / 100;
+                    
+                    // Draw target
+                    ctx.beginPath();
+                    ctx.arc(target.x, target.y, target.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 50, 50, ${opacity})`;
+                    ctx.fill();
+                    ctx.closePath();
+                });
+                
+                requestAnimationFrame(gameLoop);
+            }
+            
+            function addTarget() {
+                const radius = 15 + Math.random() * 20;
+                const x = radius + Math.random() * (canvas.width - radius * 2);
+                const y = radius + Math.random() * (canvas.height - radius * 2);
+                
+                targets.push({
+                    x,
+                    y,
+                    radius,
+                    lifetime: 100 // frames
+                });
+            }
+            
+            function handleCanvasClick(e) {
+                if (!gameActive) return;
+                
+                const rect = canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                // Check if clicked on a target
+                for (let i = targets.length - 1; i >= 0; i--) {
+                    const target = targets[i];
+                    const distance = Math.sqrt((x - target.x) ** 2 + (y - target.y) ** 2);
+                    
+                    if (distance <= target.radius) {
+                        // Hit!
+                        score += Math.round(100 - target.lifetime);
+                        scoreDisplay.textContent = score;
+                        targets.splice(i, 1);
+                        break;
+                    }
+                }
+            }
+        }
+
+        // Initialize the game grid when the page loads
+        window.addEventListener('DOMContentLoaded', initGamesGrid);
+    </script>
+</body>
+</html>
